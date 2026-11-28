@@ -1,6 +1,11 @@
 """群图片/表情包守卫插件。"""
 
+from nonebot import get_driver, require
 from nonebot.plugin import PluginMetadata
+
+from .config import Config
+
+require("nonebot_plugin_localstore")
 
 __plugin_meta__ = PluginMetadata(
     name="图片守卫",
@@ -14,5 +19,16 @@ __plugin_meta__ = PluginMetadata(
     ),
     type="application",
     homepage="https://github.com/xinvxueyuan/nonebot-plugin-image-guard",
+    config=Config,
     supported_adapters={"nonebot.adapters.onebot.v11"},
 )
+
+from . import commands, handle, store  # noqa: E402,F401  必须导入才会注册 matcher
+
+
+@get_driver().on_startup
+async def _startup() -> None:
+    """建库（幂等）。数据目录由 localstore 提供。"""
+    from nonebot_plugin_localstore import get_plugin_data_dir
+
+    store.init(get_plugin_data_dir() / "guard.sqlite3")
